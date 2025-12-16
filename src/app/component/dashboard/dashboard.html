@@ -1,0 +1,142 @@
+<div class="layout">
+  
+  <app-sidebar></app-sidebar>
+ 
+
+  
+  <div class="main">
+    
+    <header class="topbar">
+      <div class="left">
+        <h2>Crowd Solutions</h2>
+        
+          <select [(ngModel)] = "vars.siteId" class="location" (change) = "onSitechange()" >
+            <option value="">
+              Select Site
+            </option>
+            @for ( site of sites(); track $index) {
+               <option value="{{site.siteId}}">
+                  {{ site.name }}
+          </option>}
+        </select>
+        
+         @if(vars.siteId == ''){
+         <p class="erw" >*please select the site</p>
+         }
+      </div>
+
+
+      
+      
+      
+
+      <div class="right">
+        <div class="lang"></div>
+        <div class="currency"></div>
+        <div class="bell" (click)="toggleNotifications()"><img class="bimg" src="icons/bell.png" alt=""></div>
+        <app-notification-panel
+  [visible]="showNotifications"
+  (close)="showNotifications = false">
+</app-notification-panel>
+        <div class="avatar"></div>
+      </div>
+    </header>
+
+    
+    <section class="content">
+      <div class="content-header">
+        <h3>Overview</h3>
+        
+      <label>
+  
+  <input
+    class="daySelect"
+    
+    type="date"
+    (change)="clickfortest($event.target.value)"
+    [disabled]="!vars.siteId" />
+
+
+   @if(!vars.fromUtc){
+    <p class="erw">* Select date</p>
+    }
+</label>
+
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <p class="card-title">Live Occupancy</p>
+          <h2>
+            @if(soc.liveOccupancy()?.siteOccupancy != null){
+            {{ soc.liveOccupancy()?.siteOccupancy }}
+            }
+
+          </h2>
+        </div>
+
+        <div class="card">
+          <p class="card-title">Today’s Footfall</p>
+          <h2>{{footfallCount()}}</h2>
+          @if(percentChangeinFootfall()>=0){
+          <span class="positive">▲ {{percentChangeinFootfall()|number:'1.1-1'}}% More than yesterday</span>
+          }
+          @else {
+            <span class="negative">▼ {{Math.abs(percentChangeinFootfall())|number:'1.1-1'}}% Less than yesterday</span>
+          }
+        </div>
+
+        <div class="card">
+          <p class="card-title">Avg Dwell Time</p>
+          <h2>{{averageDwellTime()}}</h2>
+          @if(percentChangeinDwell()>=0){
+          <span class="positive">▲ {{percentChangeinDwell()|number:'1.1-1'}}% More than yesterday</span>
+          }
+          @else {
+            <span class="negative">▼ {{Math.abs(percentChangeinDwell())|number:'1.1-1'}}% Less than yesterday</span>
+          }
+        </div>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <h4>Overall Occupancy</h4>
+          
+        </div>
+        <div class="chart-placeholder">
+           <canvas id="myChart"></canvas>
+        </div>
+      </div>
+      
+
+      <h3 class="section-title">Demographics</h3>
+
+      <div class="demographics">
+        <div class="chart-box small">
+          <h4>Chart of Demographics</h4>
+          <div class="donut-placeholder">
+            <canvas id ="pieChart"></canvas>
+          </div>
+
+          <div class="gender-info">
+            <p><img class="sym" src="icons/man.png" alt="">{{menPercentage() | number }}%</p>
+            <p><img class="sym" src="icons/women.png" alt="">{{womenPercentage()| number}}%</p>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-header">
+            <h4>Demographics Analysis</h4>
+            <div class="legend">
+             
+              
+            </div>
+          </div>
+          <div class="chart-demographics"><canvas id="demographChart"></canvas></div>
+          
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
