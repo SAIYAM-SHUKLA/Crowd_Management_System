@@ -30,6 +30,7 @@ export class Auth {
     return this.token || localStorage.getItem('authToken');
   }
   removeToken(){
+     localStorage.clear();
     this.token = '';
   }
 }
