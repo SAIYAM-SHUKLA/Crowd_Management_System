@@ -11,6 +11,7 @@ import { Socketservices } from '../../services/socketservices';
 import { CommonModule } from '@angular/common';
 import { NotificationPanel } from '../../layouts/notification-panel/notification-panel';
 
+
 Chart.register(...registerables);
 
 
@@ -201,6 +202,7 @@ getFootfallData(): void {
   values: []
 });
     loadOccupancyData(): void {
+      this.isLoading.set(true); 
   this.graphservices
     .loadOccupancyData(this.vars.fromUtc, this.vars.toUtc, this.vars.siteId).subscribe({
       next: (res) => {
@@ -227,9 +229,11 @@ getFootfallData(): void {
 
         const values = res.buckets.map((entry: any) => entry.avg);  
         this.chartData.set({ labels, values });
+        this.isLoading.set(false);
         // console.log('Occupancy Data:', this.chartData());
       },
       error: (err) => {
+        this.isLoading.set(false);
         console.error('Error loading occupancy data:', err);
       }
     }); 
@@ -277,9 +281,57 @@ constructor() {
 
 public config: ChartConfiguration<'line'> = {
   type: 'line',
-   options: {
+  options: {
     responsive: true,
-    maintainAspectRatio: false
+    maintainAspectRatio: false,
+    interaction: {
+      mode: 'index',
+      intersect: false,
+    },
+    plugins: {
+      legend: {
+        display: true,
+        position: 'top',
+        labels: {
+          color: '#374151',
+          font: {
+            size: 13,
+            weight: 600,
+          },
+          usePointStyle: true,
+        },
+      },
+      tooltip: {
+        backgroundColor: '#111827',
+        titleColor: '#fff',
+        bodyColor: '#e5e7eb',
+        padding: 12,
+        cornerRadius: 8,
+        displayColors: false,
+      },
+    },
+    scales: {
+      x: {
+        grid: {
+          display: false,
+        },
+        ticks: {
+          color: '#6b7280',
+          font: { size: 12 },
+        },
+      },
+      y: {
+        beginAtZero: true,
+        grid: {
+          color: '#e5e7eb',
+          // borderDash: [4, 4] as const,
+        },
+        ticks: {
+          color: '#6b7280',
+          font: { size: 12 },
+        },
+      },
+    },
   },
   data: {
     labels: [],
@@ -287,11 +339,39 @@ public config: ChartConfiguration<'line'> = {
       {
         label: 'Occupancy',
         data: [],
-        tension: 0.4,
-        backgroundColor: '#47B2B080'
-      }
-    ]
-  }
+        fill: true,
+        tension: 0.45,
+
+        borderColor: '#47B2B0',
+        borderWidth: 3,
+
+        backgroundColor: (ctx) => {
+          const chart = ctx.chart;
+          const { ctx: canvasCtx, chartArea } = chart;
+
+          if (!chartArea) return '#47B2B080';
+
+          const gradient = canvasCtx.createLinearGradient(
+            0,
+            chartArea.top,
+            0,
+            chartArea.bottom
+          );
+
+          gradient.addColorStop(0, 'rgba(71,178,176,0.45)');
+          gradient.addColorStop(1, 'rgba(71,178,176,0.05)');
+
+          return gradient;
+        },
+
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        pointBackgroundColor: '#47B2B0',
+        pointBorderColor: '#47B2B0',
+        pointBorderWidth: 2,
+      },
+    ],
+  },
 };
 
 
@@ -366,30 +446,128 @@ loadDemographicsData(): void {
 
 
 
-   public  demographConfig: ChartConfiguration<'line'> = {
-    type: 'line',
-     options: {
+   public demographConfig: ChartConfiguration<'line'> = {
+  type: 'line',
+  options: {
     responsive: true,
-    maintainAspectRatio: false
-  },
-    data: {
-      labels: [],
-      datasets: [
-        {
-          label: 'Men',
-          data: [],
-          borderColor: '#2A7F7D99',  
-          tension: 0.4
+    maintainAspectRatio: false,
+    interaction: {
+      mode: 'index',
+      intersect: false,
+    },
+    plugins: {
+      legend: {
+        display: true,
+        position: 'top',
+        labels: {
+          color: '#374151',
+          font: {
+            size: 13,
+            weight: 600,
+          },
+          usePointStyle: true,
         },
-        {
-          label: 'women',
-          data: [],
-          borderColor: '#47B2B080',
-          tension: 0.4
-        }
-      ]
-    }
-  };
+      },
+      tooltip: {
+        backgroundColor: '#111827',
+        titleColor: '#fff',
+        bodyColor: '#e5e7eb',
+        padding: 12,
+        cornerRadius: 8,
+        displayColors: true, // show color box for each line
+      },
+    },
+    scales: {
+      x: {
+        grid: { display: false },
+        ticks: {
+          color: '#6b7280',
+          font: { size: 12 },
+        },
+      },
+      y: {
+        beginAtZero: true,
+        grid: {
+          color: '#e5e7eb',
+        },
+        ticks: {
+          color: '#6b7280',
+          font: { size: 12 },
+        },
+      },
+    },
+  },
+  data: {
+    labels: [],
+    datasets: [
+  {
+    label: 'Men',
+    data: [],
+    fill: true,
+    tension: 0.45,
+
+    borderColor: '#2A7F7D',
+    borderWidth: 3,
+
+    backgroundColor: (ctx) => {
+      const chart = ctx.chart;
+      const { ctx: canvasCtx, chartArea } = chart;
+      if (!chartArea) return 'rgba(42,127,125,0.04)';
+
+      const gradient = canvasCtx.createLinearGradient(
+        0,
+        chartArea.top,
+        0,
+        chartArea.bottom
+      );
+
+      gradient.addColorStop(0, 'rgba(42,127,125,0.2)');
+      gradient.addColorStop(1, 'rgba(42,127,125,0.01)');
+      return gradient;
+    },
+
+    pointRadius: 4,
+    pointHoverRadius: 6,
+    pointBackgroundColor: '#2A7F7D',
+    pointBorderColor: '#2A7F7D',
+    pointBorderWidth: 2,
+  },
+  {
+    label: 'Women',
+    data: [],
+    fill: true,
+    tension: 0.45,
+
+    borderColor: '#47B2B0',
+    borderWidth: 3,
+
+    backgroundColor: (ctx) => {
+      const chart = ctx.chart;
+      const { ctx: canvasCtx, chartArea } = chart;
+      if (!chartArea) return 'rgba(71,178,176,0.04)';
+
+      const gradient = canvasCtx.createLinearGradient(
+        0,
+        chartArea.top,
+        0,
+        chartArea.bottom
+      );
+
+      gradient.addColorStop(0, 'rgba(71,178,176,0.05)');
+      gradient.addColorStop(1, 'rgba(71,178,176,0.01)');
+      return gradient;
+    },
+
+    pointRadius: 4,
+    pointHoverRadius: 6,
+    pointBackgroundColor: '#47B2B0',
+    pointBorderColor: '#47B2B0',
+    pointBorderWidth: 2,
+  },
+],
+  },
+};
+
 
 
 
@@ -485,6 +663,14 @@ showNotifications = false;
 toggleNotifications() {
   this.showNotifications = !this.showNotifications;
 }
+
+
+
+
+
+//for loding 
+
+isLoading = signal<boolean>(false);
 
 
 

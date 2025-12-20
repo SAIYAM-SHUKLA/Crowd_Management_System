@@ -17,13 +17,16 @@ export class CrowdEntries {
   crowdData = signal<any[]>([]);
 
   loadcrowddata(){
+    this.isLoading.set(true);
     // console.log("we are on crowd-entries.ts thsi funtion is running")
     this.crowdservices.getcrowddata(this.vars.siteId,this.vars.fromUtc,this.vars.toUtc).subscribe({
       next: (res) => {
         this.crowdData.set(res.records);
+        this.isLoading.set(false);
         // console.log("this is the crowd data" ,this.crowdData())
       },
       error: (err) =>{
+        this.isLoading.set(false);
         console.log(err)
       }
     });
@@ -87,6 +90,11 @@ prevPage() {
   }
 }
 
+
+
+
+//page load
+isLoading = signal<boolean>(false);
 
 
 

@@ -7,7 +7,13 @@
    
     <h2 class="page-title">Overview</h2>
 
-    
+    @if (isLoading()) {
+  <div class="page-loader">
+    <div class="spinner"></div>
+    <p>Loading crowd entries...</p>
+  </div>}
+
+  @else{
     <div class="table-card">
       <table class="crowd-table">
         <thead>
@@ -46,7 +52,7 @@
   <button (click)="nextPage()" [disabled]="currentPage === totalPages">&gt;</button>
 </div>
 </table>
-</div>
+</div>}
 
   </div>
 </div>

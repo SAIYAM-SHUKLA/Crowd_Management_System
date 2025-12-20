@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -33,4 +33,22 @@ export class Auth {
      localStorage.clear();
     this.token = '';
   }
+
+
+   isLoggedIn = signal<boolean>(this.hasToken());
+
+  hasToken(): boolean {
+  if (this.token) {
+    return true;
+  }
+
+  const storedToken = localStorage.getItem('authToken');
+
+  if (storedToken) {
+    this.token = storedToken; // restore into memory
+    return true;
+  }
+
+  return false;
+}
 }

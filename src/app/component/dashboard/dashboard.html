@@ -105,6 +105,13 @@
         </div>
         <div class="chart-placeholder">
            <canvas id="myChart"></canvas>
+           
+           @if (isLoading()) {
+  <div class="loading-overlay">
+    <div class="spinner"></div>
+    <p>Loading data, please wait...</p>
+  </div>
+}
         </div>
       </div>
       
